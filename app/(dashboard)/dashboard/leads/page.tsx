@@ -1,88 +1,165 @@
 import { prisma } from '@/lib/data/db'
-import { Plus } from 'lucide-react'
 import Link from 'next/link'
+import NewLeadBtn from '@/components/public/NewLeadBtn'
+import LeadFilters from '@/components/public/LeadFilters'
+import { LeadStatus } from '@/lib/generated/prisma/enums'
 
-export default async function Leads() {
+const PER_PAGE = 50
 
-    const leads = await prisma.lead.findMany({
-        orderBy : {createdAt : "desc"}
-    })
-    console.log(leads)
+export default async function Leads({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; status?: string; q?: string }>
+}) {
+  const { page, status, q } = await searchParams
+
+  const currentPage = parseInt(page ?? '1')
+  const skip = (currentPage - 1) * PER_PAGE
+
+  const where = {
+    ...(status && { status: status as LeadStatus }),
+    ...(q && {
+      OR: [
+        { firstName: { contains: q, mode: 'insensitive' as const } },
+        { lastName:  { contains: q, mode: 'insensitive' as const } },
+        { email:     { contains: q, mode: 'insensitive' as const } },
+        { phone:     { contains: q, mode: 'insensitive' as const } },
+      ],
+    }),
+  }
+
+  const [leads, total] = await Promise.all([
+    prisma.lead.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: PER_PAGE,
+    }),
+    prisma.lead.count({ where }),
+  ])
+
+  const totalPages = Math.ceil(total / PER_PAGE)
 
   return (
     <div>
-        {/* Title */}
-        <div className="w-full h-fit flex flex-row justify-between items-center">
-            <h1 className="text-xl md:text-3xl font-light">Dashboard <span className="text-brand">Leads</span></h1>
-            <button className='text-white text-sm bg-brand border rounded-xl flex items-center gap-2 p-2 hover:bg-[#0e7490] transition duration-300'><Plus className='w-4'/><p className='flex flex-row flex-nowrap gap-1'>Ajouter<span className='hidden md:block'>un lead</span></p></button>  
-        </div>
+      {/* Title */}
+      <div className="w-full h-fit flex flex-row justify-between items-center mt-35 px-6">
+        <h1 className="text-xl md:text-3xl font-light">Dashboard <span className="text-brand">Leads</span></h1>
+        <NewLeadBtn />
+      </div>
 
-        {/* Table */}
-        <div className='py-5'>
-            <table className="w-full text-sm">
-        
-            <thead className="bg-gray-50 border-b">
+      {/* Filters */}
+      <div className="px-4 md:px-6 mt-4">
+        <LeadFilters currentStatus={status} currentQ={q} />
+      </div>
+
+      {/* Table desktop */}
+      <div className='py-5 px-4 hidden md:block overflow-x-auto'>
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 border-b">
             <tr className="text-left text-gray-600">
-                <th className="px-4 py-3 font-medium"><Link href={""}>Nom</Link></th>
-                <th className="px-4 py-3 font-medium"><Link href={""}>Prénom</Link></th>
-                <th className="px-4 py-3 font-medium">Téléphone</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Poids</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium">Créé le</th>
-                <th><button></button></th>
-                <th><button></button></th>
+              <th className="px-4 py-3 font-medium">Nom</th>
+              <th className="px-4 py-3 font-medium">Prénom</th>
+              <th className="px-4 py-3 font-medium">Téléphone</th>
+              <th className="px-4 py-3 font-medium">Email</th>
+              <th className="px-4 py-3 font-medium">Poids</th>
+              <th className="px-4 py-3 font-medium">Statut</th>
+              <th className="px-4 py-3 font-medium">Créé le</th>
             </tr>
-            </thead>
+          </thead>
+          <tbody>
+            {leads.map((lead) => (
+              <tr key={lead.id} className="border-b last:border-none hover:bg-gray-50 transition">
+                <td className="px-4 py-3 font-medium text-gray-900">
+                  <Link href={`/dashboard/leads/${lead.id}`} className="hover:underline">
+                    {lead.lastName}
+                  </Link>
+                </td>
+                <td className="px-4 py-3 text-gray-600">{lead.firstName}</td>
+                <td className="px-4 py-3 text-gray-600">{lead.phone}</td>
+                <td className="px-4 py-3 text-gray-600">{lead.email}</td>
+                <td className="px-4 py-3 text-gray-600">{lead.weightKg ? `${lead.weightKg} kg` : "-"}</td>
+                <td className="px-4 py-3"><StatusBadge status={lead.status} /></td>
+                <td className="px-4 py-3 text-gray-500">{new Date(lead.createdAt).toLocaleDateString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-            <tbody>
-                {leads.map((lead) => (
-                    <tr
-                    key={lead.id}
-                    className="border-b last:border-none hover:bg-gray-50 transition"
-                    >
-                    <td className="px-4 py-3 font-medium text-gray-900">
-                        <Link
-                        href={`/dashboard/leads/${lead.id}`}
-                        className="hover:underline"
-                        >
-                        {lead.firstName} {lead.lastName}
-                        </Link>
-                    </td>
+        {leads.length === 0 && (
+          <p className="text-center text-gray-400 py-10 text-sm">Aucun lead trouvé</p>
+        )}
+      </div>
 
-                     <td className="px-4 py-3 text-gray-600">
-                        {lead.firstName}
-                    </td>
+      {/* Cards mobile */}
+      <div className='py-5 px-4 flex flex-col gap-3 md:hidden'>
+        {leads.map((lead) => (
+          <Link
+            key={lead.id}
+            href={`/dashboard/leads/${lead.id}`}
+            className="block border rounded-xl p-4 bg-white"
+          >
+            <div className="flex justify-between items-start">
+              <p className="font-medium text-brand">{lead.firstName} {lead.lastName}</p>
+              <span className="text-xs text-gray-400">{new Date(lead.createdAt).toLocaleDateString()}</span>
+            </div>
+            <div className="mt-2 flex flex-col gap-1 text-sm text-gray-600">
+              <p>{lead.phone}</p>
+              <p>{lead.email}</p>
+              <div className="flex justify-between mt-1">
+                <span>{lead.weightKg ? `${lead.weightKg} kg` : "-"}</span>
+                <StatusBadge status={lead.status} />
+              </div>
+            </div>
+          </Link>
+        ))}
 
-                    <td className="px-4 py-3 text-gray-600">
-                        {lead.phone}
-                    </td>
+        {leads.length === 0 && (
+          <p className="text-center text-gray-400 py-10 text-sm">Aucun lead trouvé</p>
+        )}
+      </div>
 
-                    <td className="px-4 py-3 text-gray-600">
-                        {lead.email}
-                    </td>
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-2 pb-8 px-4">
+          <PaginationBtn href={`?page=${currentPage - 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}`} disabled={currentPage <= 1}>
+            ←
+          </PaginationBtn>
 
-                    <td className="px-4 py-3 text-gray-600">
-                        {lead.weightKg ? `${lead.weightKg} kg` : "-"}
-                    </td>
+          <span className="text-sm text-gray-500">
+            {currentPage} / {totalPages}
+          </span>
 
-                     <td className="px-4 py-3 text-gray-500">
-                        {lead.status}
-                    </td>
-                    
-                    <td className="px-4 py-3 text-gray-500">
-                        {new Date(lead.createdAt).toLocaleDateString()}
-                    </td>
-
-                    </tr>
-                    ))}
-                </tbody>
-
-
-            </table>
+          <PaginationBtn href={`?page=${currentPage + 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}`} disabled={currentPage >= totalPages}>
+            →
+          </PaginationBtn>
         </div>
-
+      )}
     </div>
-    
+  )
+}
+
+function PaginationBtn({ href, disabled, children }: { href: string; disabled: boolean; children: React.ReactNode }) {
+  if (disabled) return (
+    <span className="px-3 py-1.5 rounded-lg border text-sm text-gray-300 cursor-not-allowed">{children}</span>
+  )
+  return (
+    <Link href={href} className="px-3 py-1.5 rounded-lg border text-sm hover:bg-gray-50 transition">{children}</Link>
+  )
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const config: Record<string, { label: string; style: string }> = {
+    NOUVEAU:      { label: "Nouveau",     style: "text-blue-600"   },
+    A_CONTACTER:  { label: "À contacter", style: "text-yellow-600" },
+    LIEN_ENVOYE:  { label: "Lien envoyé", style: "text-purple-600" },
+    PAYE:         { label: "Payé",        style: "text-green-600"  },
+    ANNULE:       { label: "Annulé",      style: "text-red-500"    },
+  }
+
+  const { label, style } = config[status] ?? { label: status, style: "text-gray-500" }
+
+  return (
+    <span className={`text-xs font-medium ${style}`}>{label}</span>
   )
 }

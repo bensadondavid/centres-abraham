@@ -1,12 +1,5 @@
-import Leads from "./leads/page"
+import { redirect } from 'next/navigation'
 
 export default function Dashboard() {
-
-  return (
-
-    <div className="mt-35 px-4">
-      <Leads />
-    </div>
-
-  )
+  redirect('/dashboard/leads')
 }
