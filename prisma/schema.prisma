@@ -73,37 +73,53 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-model Lead {
-  id        String @id @default(cuid())
-  email     String 
-  lastName  String? 
-  firstName String? 
-  phone     String
-  weightKg   Float?
-  message   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  paymentRequests PaymentRequest[]
+enum LeadStatus {
+  NOUVEAU
+  A_CONTACTER
+  LIEN_ENVOYE
+  PAYE
+  ANNULE
 }
 
-enum Status{
+model Lead {
+  id                String @id @default(cuid())
+  email             String 
+  lastName          String? 
+  firstName         String? 
+  phone             String
+  weightKg          Float?
+  message           String?
+  status            LeadStatus @default(NOUVEAU)
+  internalComment   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  paymentRequests PaymentRequest[]
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([phone])
+
+}
+
+enum PaymentStatus {
   NOUVEAU
   EN_ATTENTE
   PAYE
 }
 
-model PaymentRequest{
+model PaymentRequest {
   id        String @id @default(cuid())
-  leadId      String
-  lead    Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId    String
+  lead      Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
   link      String?
   amount    Int      
   currency  String   @default("EUR")
-  status    Status  @default(NOUVEAU)
+  status    PaymentStatus  @default(NOUVEAU)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-   @@index([leadId, createdAt])
-   @@index([status, createdAt])
+  @@index([leadId, createdAt])
+  @@index([status, createdAt])
 }
