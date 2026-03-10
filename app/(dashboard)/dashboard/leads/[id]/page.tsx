@@ -1,10 +1,15 @@
 import { prisma } from '@/lib/data/db'
 import { notFound, redirect } from 'next/navigation'
 import { LeadStatus } from '@/lib/generated/prisma/enums'
+import { createPaymentRequest, sendPaymentEmail, deletePaymentRequest } from '@/actions/payments'
+import CopyBtn from '@/components/ui/CopyBtn'
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const lead = await prisma.lead.findUnique({ where: { id } })
+  const lead = await prisma.lead.findUnique({
+    where: { id },
+    include: { paymentRequests: { orderBy: { createdAt: 'desc' } } }
+  })
   if (!lead) notFound()
 
   async function updateLead(formData: FormData) {
@@ -100,28 +105,130 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         </div>
       </form>
 
+      {/* Paiements */}
+      <div className="mt-10 border-t pt-6">
+        <h2 className="text-lg font-light mb-4">Paiements</h2>
+
+        {/* Générer un lien */}
+        <form
+          action={async (formData) => {
+            'use server'
+            const amount = parseFloat(formData.get('amount') as string)
+            await createPaymentRequest(id, amount)
+          }}
+          className="flex gap-3 items-end mb-6"
+        >
+          <div className="flex flex-col gap-1">
+            <label htmlFor="amount" className="text-sm text-gray-600">Montant (€)</label>
+            <input
+              id="amount"
+              name="amount"
+              type="number"
+              min="1"
+              step="1"
+              required
+              className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand w-32"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl bg-brand text-white text-sm hover:bg-[#0e7490] transition"
+          >
+            Générer un lien
+          </button>
+        </form>
+
+        {/* Liste des paiements */}
+        {lead.paymentRequests.length === 0 ? (
+          <p className="text-sm text-gray-400">Aucun paiement généré</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {lead.paymentRequests.map((payment) => (
+              <div key={payment.id} className="border rounded-xl p-4 flex flex-col md:flex-row justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-medium">{payment.amount}€</p>
+                  <p className="text-xs text-gray-400">{new Date(payment.createdAt).toLocaleDateString()}</p>
+                  <PaymentStatusBadge status={payment.status} />
+                </div>
+
+                <div className="flex flex-col md:flex-col gap-2 items-start md:items-center">
+                  {payment.link && (
+                    <>
+                      <CopyBtn text={payment.link} />
+                      <div className="flex flex-col md:flex-row gap-2 items-start md:items-center w-full">
+                        <a
+                          href={payment.link}
+                          target="_blank"
+                          className="w-full px-3 py-1.5 rounded-lg border text-xs hover:bg-gray-50 transition text-center"
+                          >
+                          Voir le lien
+                        </a>
+                        <form className='w-full' action={async () => {
+                          'use server'
+                          await sendPaymentEmail(payment.id)
+                        }}>
+                          <button
+                            type="submit"
+                            className="w-full px-3 py-1.5 rounded-lg bg-brand text-white text-xs hover:bg-[#0e7490] transition"
+                          >
+                            Envoyer par email
+                          </button>
+                        </form>
+                        <form className='w-full' action={async () => {
+                          'use server'
+                          await deletePaymentRequest(payment.id, id)
+                        }}>
+                          <button
+                            type="submit"
+                            className="px-3 py-1.5 rounded-lg border border-red-200 text-red-500 text-xs hover:bg-red-50 transition w-full"
+                          >
+                            Supprimer
+                          </button>
+                        </form>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
     </div>
   )
 }
 
-function Field({ name, label, type = 'text', defaultValue = '', required = false }: {
-  name: string
-  label: string
-  type?: string
-  defaultValue?: string
-  required?: boolean
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm text-gray-600">{label}</label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        defaultValue={defaultValue}
-        required={required}
-        className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-      />
-    </div>
-  )
-}
+  function Field({ name, label, type = 'text', defaultValue = '', required = false }: {
+    name: string
+    label: string
+    type?: string
+    defaultValue?: string
+    required?: boolean
+  }) {
+    return (
+      <div className="flex flex-col gap-1">
+        <label htmlFor={name} className="text-sm text-gray-600">{label}</label>
+        <input
+          id={name}
+          name={name}
+          type={type}
+          defaultValue={defaultValue}
+          required={required}
+          className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+        />
+      </div>
+    )
+  }
+
+  function PaymentStatusBadge({ status }: { status: string }) {
+    const config: Record<string, { label: string; style: string }> = {
+      NOUVEAU:    { label: "Nouveau",    style: "text-blue-600"   },
+      EN_ATTENTE: { label: "En attente", style: "text-yellow-600" },
+      PAYE:       { label: "Payé",       style: "text-green-600"  },
+    }
+
+    const { label, style } = config[status] ?? { label: status, style: "text-gray-500" }
+
+    return <span className={`text-xs font-medium ${style}`}>{label}</span>
+  }

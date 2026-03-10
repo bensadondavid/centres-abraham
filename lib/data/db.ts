@@ -2,7 +2,6 @@ import { PrismaClient } from "../generated/prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
 
 const createPrismaClient = () => {
-  console.log("DATABASE_URL:", process.env.DATABASE_URL)
   const adapter = new PrismaNeon({
     connectionString: process.env.DATABASE_URL!,
   });
