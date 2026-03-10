@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
+import LogoutBtn from "./LogOut"
 
 export default function DashboardNav() {
 
@@ -9,7 +10,7 @@ export default function DashboardNav() {
 
   return (
 
-    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md border-b border-border py-5 flex justify-center">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md border-b border-border p-5 flex justify-between">
                 {/* Logo */}
                 <Link href="/dashboard" className="flex flex-row gap-2 items-center" onClick={scrollToTop}>
                 <Image
@@ -21,6 +22,7 @@ export default function DashboardNav() {
                 />
                 <p className="font-bold">Centres Abraham</p>
                 </Link>
+                <LogoutBtn />
     </header>
 
   )
