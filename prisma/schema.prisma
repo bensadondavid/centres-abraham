@@ -101,15 +101,16 @@ enum PaymentStatus {
 }
 
 model PaymentRequest {
-  id        String        @id @default(cuid())
-  leadId    String
-  lead      Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  link      String?
-  amount    Int
-  currency  String        @default("EUR")
-  status    PaymentStatus @default(NOUVEAU)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  leadId            String
+  lead              Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  link              String?
+  stripeSessionId   String?
+  amount            Int
+  currency          String        @default("EUR")
+  status            PaymentStatus @default(NOUVEAU)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   @@index([leadId, createdAt])
   @@index([status, createdAt])

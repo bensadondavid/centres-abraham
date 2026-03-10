@@ -11,7 +11,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    disableSignUp: true,
+    disableSignUp: false,
     sendResetPassword: async ({ user, url }) => {
       await resend.emails.send({
         from: 'noreply@centres-abraham.fr',

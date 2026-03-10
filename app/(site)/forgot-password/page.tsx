@@ -6,7 +6,7 @@ import { authClient } from '@/lib/auth/auth-client'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
   }
 
   if (sent) return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="bg-white rounded-2xl shadow p-8 w-full max-w-sm text-center">
         <p className="text-gray-600 text-sm">Un email a été envoyé à <span className="font-medium">{email}</span></p>
       </div>
@@ -32,7 +32,6 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="bg-white rounded-2xl shadow p-8 w-full max-w-sm">
         <h1 className="text-2xl font-light mb-2 text-center">Mot de passe oublié</h1>
-        <p className="text-sm text-gray-500 text-center mb-6">On t'envoie un lien de réinitialisation</p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
