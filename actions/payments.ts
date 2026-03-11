@@ -111,7 +111,7 @@ export async function sendPaymentEmail(paymentRequestId: string) {
                             </tr>
                         </table>
                         <p style="margin:24px 0 0;color:#9ca3af;font-size:13px;line-height:1.6;">
-                            Ce lien est valable 24h. Si vous avez des questions, contactez-nous à <a href="mailto:contact@centres-abraham.fr" style="color:#0e7490;">contact@centres-abraham.fr</a>.
+                            Ce lien est valable 24h. Si vous avez des questions, contactez-nous à <a href="mailto:centres-abraham@gmail.com" style="color:#0e7490;">centres-abraham@gmail.com</a>.
                         </p>
                         </td>
                     </tr>
@@ -153,6 +153,15 @@ export async function deletePaymentRequest(paymentRequestId: string, leadId: str
   if (!payment) throw new Error("Paiement introuvable");
   if (payment.status === "PAYE") {
     throw new Error("Impossible de supprimer un paiement déjà effectué");
+  }
+
+  // Expirer la session Stripe avant de supprimer
+  if (payment.stripeSessionId) {
+    try {
+      await stripe.checkout.sessions.expire(payment.stripeSessionId)
+    } catch {
+      // La session est peut-être déjà expirée, on continue
+    }
   }
 
   await prisma.paymentRequest.delete({ where: { id: paymentRequestId } });
