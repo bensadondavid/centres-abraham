@@ -20,10 +20,7 @@ export default async function Leads({
     ...(status && { status: status as LeadStatus }),
     ...(q && {
       OR: [
-        { firstName: { contains: q, mode: 'insensitive' as const } },
         { lastName:  { contains: q, mode: 'insensitive' as const } },
-        { email:     { contains: q, mode: 'insensitive' as const } },
-        { phone:     { contains: q, mode: 'insensitive' as const } },
       ],
     }),
   }

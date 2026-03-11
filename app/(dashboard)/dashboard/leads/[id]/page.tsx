@@ -1,8 +1,10 @@
 import { prisma } from '@/lib/data/db'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { LeadStatus } from '@/lib/generated/prisma/enums'
 import { createPaymentRequest, sendPaymentEmail, deletePaymentRequest } from '@/actions/payments'
+import { updateLead } from '@/actions/leads'
 import CopyBtn from '@/components/ui/CopyBtn'
+import DeleteLeadBtn from '@/components/ui/DeleteLeadBtn'
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -12,30 +14,6 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   })
   if (!lead) notFound()
 
-  async function updateLead(formData: FormData) {
-    'use server'
-    const weightRaw = formData.get('weightKg') as string
-    await prisma.lead.update({
-      where: { id },
-      data: {
-        firstName:       formData.get('firstName') as string,
-        lastName:        formData.get('lastName')  as string,
-        phone:           formData.get('phone')     as string,
-        email:           formData.get('email')     as string,
-        weightKg:        weightRaw ? parseFloat(weightRaw) : null,
-        internalComment: formData.get('internalComment') as string || null,
-        status:          formData.get('status') as LeadStatus,
-      },
-    })
-    redirect('/dashboard/leads')
-  }
-
-  async function deleteLead() {
-    'use server'
-    await prisma.lead.delete({ where: { id } })
-    redirect('/dashboard/leads')
-  }
-
   return (
     <div className="max-w-2xl mx-auto mt-35 px-4 py-6">
 
@@ -44,18 +22,14 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <h1 className="text-xl md:text-3xl font-light">
           <span className="text-brand">{lead.firstName} {lead.lastName}</span>
         </h1>
-        <form action={deleteLead}>
-          <button
-            type="submit"
-            className="text-sm text-red-500 border border-red-200 px-3 py-1.5 rounded-xl hover:bg-red-50 transition"
-          >
-            Supprimer
-          </button>
-        </form>
+        <DeleteLeadBtn id={lead.id} />
       </div>
 
       {/* Form */}
-      <form action={updateLead} className="flex flex-col gap-4">
+      <form action={async (formData) => {
+        'use server'
+        await updateLead(id, formData)
+      }} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <Field name="firstName" label="Prénom"  defaultValue={lead.firstName ?? ''} required />
           <Field name="lastName"  label="Nom"     defaultValue={lead.lastName  ?? ''} required />
@@ -74,11 +48,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               defaultValue={lead.status}
               className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             >
-              <option value="NOUVEAU">Nouveau</option>
-              <option value="A_CONTACTER">À contacter</option>
-              <option value="LIEN_ENVOYE">Lien envoyé</option>
-              <option value="PAYE">Payé</option>
-              <option value="ANNULE">Annulé</option>
+              {Object.values(LeadStatus).map((s) => (
+                <option key={s} value={s}>
+                  {{ NOUVEAU: 'Nouveau', A_CONTACTER: 'À contacter', LIEN_ENVOYE: 'Lien envoyé', PAYE: 'Payé', ANNULE: 'Annulé' }[s] ?? s}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -110,14 +84,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <h2 className="text-lg font-light mb-4">Paiements</h2>
 
         {/* Générer un lien */}
-        <form
-          action={async (formData) => {
-            'use server'
-            const amount = parseFloat(formData.get('amount') as string)
-            await createPaymentRequest(id, amount)
-          }}
-          className="flex gap-3 items-end mb-6"
-        >
+        <form action={async (formData) => {
+          'use server'
+          const amount = parseFloat(formData.get('amount') as string)
+          await createPaymentRequest(id, amount)
+        }} className="flex gap-3 items-end mb-6">
           <div className="flex flex-col gap-1">
             <label htmlFor="amount" className="text-sm text-gray-600">Montant (€)</label>
             <input
@@ -161,7 +132,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                           href={payment.link}
                           target="_blank"
                           className="w-full px-3 py-1.5 rounded-lg border text-xs hover:bg-gray-50 transition text-center"
-                          >
+                        >
                           Voir le lien
                         </a>
                         <form className='w-full' action={async () => {
@@ -200,36 +171,36 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   )
 }
 
-  function Field({ name, label, type = 'text', defaultValue = '', required = false }: {
-    name: string
-    label: string
-    type?: string
-    defaultValue?: string
-    required?: boolean
-  }) {
-    return (
-      <div className="flex flex-col gap-1">
-        <label htmlFor={name} className="text-sm text-gray-600">{label}</label>
-        <input
-          id={name}
-          name={name}
-          type={type}
-          defaultValue={defaultValue}
-          required={required}
-          className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-        />
-      </div>
-    )
+function Field({ name, label, type = 'text', defaultValue = '', required = false }: {
+  name: string
+  label: string
+  type?: string
+  defaultValue?: string
+  required?: boolean
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={name} className="text-sm text-gray-600">{label}</label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        defaultValue={defaultValue}
+        required={required}
+        className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+      />
+    </div>
+  )
+}
+
+function PaymentStatusBadge({ status }: { status: string }) {
+  const config: Record<string, { label: string; style: string }> = {
+    NOUVEAU:    { label: "Nouveau",    style: "text-blue-600"   },
+    EN_ATTENTE: { label: "En attente", style: "text-yellow-600" },
+    PAYE:       { label: "Payé",       style: "text-green-600"  },
   }
 
-  function PaymentStatusBadge({ status }: { status: string }) {
-    const config: Record<string, { label: string; style: string }> = {
-      NOUVEAU:    { label: "Nouveau",    style: "text-blue-600"   },
-      EN_ATTENTE: { label: "En attente", style: "text-yellow-600" },
-      PAYE:       { label: "Payé",       style: "text-green-600"  },
-    }
+  const { label, style } = config[status] ?? { label: status, style: "text-gray-500" }
 
-    const { label, style } = config[status] ?? { label: status, style: "text-gray-500" }
-
-    return <span className={`text-xs font-medium ${style}`}>{label}</span>
-  }
+  return <span className={`text-xs font-medium ${style}`}>{label}</span>
+}
