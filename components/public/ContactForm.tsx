@@ -12,10 +12,12 @@ type FormData = {
   weightKg: number | ""
   message: string
   privacyAccepted: boolean,
-  company : string
+  company : string,
+  formStartedAt : number
 }
 
 export default function ContactForm() {
+
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -24,7 +26,9 @@ export default function ContactForm() {
     weightKg: "",
     message: "",
     privacyAccepted: false,
-    company : ''
+    company : '',
+    formStartedAt : Date.now()
+    
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -97,7 +101,8 @@ export default function ContactForm() {
         weightKg: "",
         message: "",
         privacyAccepted: false,
-        company : ''
+        company : '',
+        formStartedAt : Date.now()
       })
 
       setTimeout(() => setSuccess(false), 6000)

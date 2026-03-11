@@ -11,7 +11,8 @@ const zodContactSchema = z.object({
   message: z.string().max(700).optional(),
   privacyAccepted: z.literal(true),
   privacyAcceptedAt: z.string().datetime().optional(),
-  company: z.string().optional()
+  company: z.string().optional(),
+  formStartedAt: z.coerce.number()
 })
 
 export const runtime = "nodejs";
@@ -36,6 +37,16 @@ export const POST = async (req: NextRequest) => {
     if (company && company.length > 0) {
     return NextResponse.json({ ok: true }, { status: 200 })
     }
+  
+    const now = Date.now()
+    const elapsed = now - parsed.data.formStartedAt
+    if (elapsed < 2000) {
+      return NextResponse.json(
+        { ok: false, message: "Soumission trop rapide" },
+        { status: 400 }
+      )
+    }
+
 
   const { firstName, lastName, phone, email, weightKg, message } = parsed.data
     const firstNameClean = firstName.trim()

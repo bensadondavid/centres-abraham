@@ -1,6 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Phone, Mail, Shield, Users, MapPin, Heart } from "lucide-react"
+import GoogleReviews from "@/components/public/GoogleReviews"
 
 const keyPoints = [
   { icon: Users, text: "Orientation vers des médecins spécialisés en circoncision médicale" },
@@ -137,6 +138,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <GoogleReviews />
 
       {/* CTA Section */}
       <section className="py-20 bg-surface">

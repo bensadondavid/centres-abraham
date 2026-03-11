@@ -3,15 +3,22 @@ import { prismaAdapter } from "better-auth/adapters/prisma"
 import { prisma } from "@/lib/data/db"
 import { Resend } from "resend"
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+const resendApiKey = process.env.RESEND_API_KEY
+
+if (!resendApiKey) {
+  throw new Error("RESEND_API_KEY is missing")
+}
+
+const resend = new Resend(resendApiKey)
 
 export const auth = betterAuth({
+  baseURL : process.env.BETTER_AUTH_URL,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
   emailAndPassword: {
     enabled: true,
-    disableSignUp: false,
+    disableSignUp: true,
     sendResetPassword: async ({ user, url }) => {
       await resend.emails.send({
         from: 'noreply@centres-abraham.fr',

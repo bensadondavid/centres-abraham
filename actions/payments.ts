@@ -10,16 +10,20 @@ export async function createPaymentRequest(leadId: string, amount: number) {
     if(!lead){
         throw new Error('Lead introuvable')
     }
+    if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Montant invalide")
+    }
 
     const session = await stripe.checkout.sessions.create({
         payment_method_types : ["card"],
         mode : 'payment',
+        customer_email : lead.email,
         line_items : [
             {
                 price_data : {
                     currency : 'eur',
-                    unit_amount : amount * 100,
-                    product_data : {name : `Payement - ${lead.firstName} ${lead.lastName}`}
+                    unit_amount: Math.round(amount * 100),
+                    product_data: { name: `Paiement - ${lead.firstName} ${lead.lastName}` }
                 },
                 quantity : 1,
 
@@ -35,13 +39,14 @@ export async function createPaymentRequest(leadId: string, amount: number) {
     await prisma.paymentRequest.create({
         data : {
             leadId,
-            amount,
+            amount: Math.round(amount * 100),
             currency : 'EUR',
             link : session.url,
             stripeSessionId : session.id
         }
     })
     revalidatePath(`/dashboard/leads/${leadId}`)
+    revalidatePath("/dashboard/leads")
 }
 
 export async function sendPaymentEmail(paymentRequestId: string) {
@@ -62,7 +67,7 @@ export async function sendPaymentEmail(paymentRequestId: string) {
         subject: 'Votre lien de paiement — Centres Abraham',
         html: `
         <p>Bonjour ${payment.lead.firstName},</p>
-        <p>Veuillez procéder au paiement de <strong>${payment.amount}€</strong> en cliquant sur le lien ci-dessous :</p>
+        <p>Veuillez procéder au paiement de <strong>${(payment.amount / 100).toFixed(2)}€</strong> en cliquant sur le lien ci-dessous :</p>
         <a href="${payment.link}" style="background:#0e7490;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px;">
             Payer maintenant
         </a>

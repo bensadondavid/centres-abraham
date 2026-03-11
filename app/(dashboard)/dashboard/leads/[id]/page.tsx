@@ -125,8 +125,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               name="amount"
               type="number"
               min="1"
-              step="1"
+              step="0.01"
               required
+              inputMode='decimal'
               className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand w-32"
             />
           </div>
@@ -146,7 +147,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             {lead.paymentRequests.map((payment) => (
               <div key={payment.id} className="border rounded-xl p-4 flex flex-col md:flex-row justify-between gap-3">
                 <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium">{payment.amount}€</p>
+                  <p className="text-sm font-medium">{(payment.amount / 100).toFixed(2)}€</p>
                   <p className="text-xs text-gray-400">{new Date(payment.createdAt).toLocaleDateString()}</p>
                   <PaymentStatusBadge status={payment.status} />
                 </div>
