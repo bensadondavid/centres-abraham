@@ -6,7 +6,7 @@ import { authClient } from '@/lib/auth/auth-client'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(true)
+  const [sent, setSent] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
