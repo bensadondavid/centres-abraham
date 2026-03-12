@@ -5,6 +5,7 @@ import { createPaymentRequest, sendPaymentEmail, deletePaymentRequest } from '@/
 import { updateLead } from '@/actions/leads'
 import CopyBtn from '@/components/ui/CopyBtn'
 import DeleteLeadBtn from '@/components/ui/DeleteLeadBtn'
+import SendMailBtn from '@/components/public/SendMailBtn'
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -135,17 +136,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                         >
                           Voir le lien
                         </a>
-                        <form className='w-full' action={async () => {
-                          'use server'
-                          await sendPaymentEmail(payment.id)
-                        }}>
-                          <button
-                            type="submit"
-                            className="w-full px-3 py-1.5 rounded-lg bg-brand text-white text-xs hover:bg-[#0e7490] transition"
-                          >
-                            Envoyer par email
-                          </button>
-                        </form>
+                          <SendMailBtn action={async()=>{
+                            'use server'
+                            await sendPaymentEmail(payment.id)
+                          }}
+                          className='w-full'
+                           />
                         <form className='w-full' action={async () => {
                           'use server'
                           await deletePaymentRequest(payment.id, id)
