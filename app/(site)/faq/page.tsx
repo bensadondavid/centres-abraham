@@ -1,6 +1,27 @@
 import { ChevronDown, HelpCircle } from "lucide-react"
+import type { Metadata } from "next"
 
 type FaqItem = { question: string; answer: string }
+
+export const metadata: Metadata = {
+  title: "FAQ circoncision médicale",
+  description:
+    "Retrouvez les réponses aux questions fréquentes sur la circoncision médicale en France : médecins partenaires, prise de rendez-vous et confidentialité.",
+  alternates: {
+    canonical: "/faq",
+  },
+  openGraph: {
+    title: "FAQ circoncision médicale | Centres Abraham",
+    description:
+      "Questions fréquentes sur la circoncision médicale en France et le fonctionnement du service Centres Abraham.",
+    url: "https://centres-abraham.fr/faq",
+  },
+  twitter: {
+    title: "FAQ circoncision médicale | Centres Abraham",
+    description:
+      "Réponses aux questions fréquentes sur la circoncision médicale en France.",
+  },
+}
 
 export default function FAQPage() {
   const faqs: FaqItem[] = [
@@ -22,6 +43,16 @@ export default function FAQPage() {
       question: "Les données sont-elles confidentielles ?",
       answer:
         "Oui. Toutes les informations sont traitées conformément aux règles de confidentialité et de protection des données.",
+    },
+    {
+      question: "Combien coûte une circoncision médicale ?",
+      answer:
+        "Le coût dépend du médecin partenaire et des modalités de prise en charge. Centres Abraham peut vous orienter vers un professionnel afin d'obtenir les informations adaptées à votre situation.",
+    },
+    {
+      question: "La circoncision médicale est-elle pratiquée chez l’adulte ?",
+      answer:
+        "Oui. La circoncision médicale peut être réalisée chez l’enfant comme chez l’adulte par un médecin qualifié.",
     },
   ]
 

@@ -1,5 +1,27 @@
 import Link from "next/link"
 import { Award, Heart, Calendar, Lock, ArrowRight } from "lucide-react"
+import type { Metadata } from "next"
+
+
+export const metadata: Metadata = {
+  title: "Pourquoi choisir Centres Abraham",
+  description:
+    "Découvrez pourquoi Centres Abraham accompagne les patients dans leur démarche de circoncision médicale en France : médecins partenaires qualifiés, accompagnement humain et confidentialité.",
+  alternates: {
+    canonical: "/pourquoi-nous-choisir",
+  },
+  openGraph: {
+    title: "Pourquoi choisir Centres Abraham",
+    description:
+      "Médecins partenaires qualifiés, accompagnement structuré et confidentialité : découvrez pourquoi faire appel à Centres Abraham.",
+    url: "https://centres-abraham.fr/pourquoi-nous-choisir",
+  },
+  twitter: {
+    title: "Pourquoi choisir Centres Abraham",
+    description:
+      "Accompagnement et orientation pour la circoncision médicale en France.",
+  },
+}
 
 export default function WhyChooseUs() {
   const reasons = [

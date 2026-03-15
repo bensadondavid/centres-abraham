@@ -1,5 +1,26 @@
 import { Phone, Mail, Shield } from "lucide-react"
 import ContactForm from "@/components/public/ContactForm"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Contactez Centres Abraham pour toute demande d'information concernant la circoncision médicale en France. Notre équipe vous répond rapidement et en toute confidentialité.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contacter Centres Abraham",
+    description:
+      "Contactez Centres Abraham pour obtenir des informations sur la circoncision médicale en France et être orienté vers un médecin partenaire.",
+    url: "https://centres-abraham.fr/contact",
+  },
+  twitter: {
+    title: "Contacter Centres Abraham",
+    description:
+      "Contact et informations pour la circoncision médicale en France.",
+  },
+}
 
 export default function ContactPage() {
   return (

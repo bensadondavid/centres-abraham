@@ -2,6 +2,29 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Phone, Mail, Shield, Users, MapPin, Heart } from "lucide-react"
 import GoogleReviews from "@/components/public/GoogleReviews"
+import type { Metadata } from "next"
+
+
+export const metadata: Metadata = {
+  title: "Circoncision médicale en France",
+  description:
+    "Centres Abraham propose un service d’orientation et d’accompagnement pour la circoncision médicale en France, avec des médecins partenaires qualifiés et un suivi confidentiel.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Centres Abraham | Circoncision médicale en France",
+    description:
+      "Service d’orientation et d’accompagnement pour la circoncision médicale en France, avec des médecins partenaires qualifiés et un suivi confidentiel.",
+    url: "https://centres-abraham.fr",
+  },
+  twitter: {
+    title: "Centres Abraham | Circoncision médicale en France",
+    description:
+      "Service d’orientation et d’accompagnement pour la circoncision médicale en France.",
+  },
+}
+
 
 const keyPoints = [
   { icon: Users, text: "Orientation vers des médecins spécialisés en circoncision médicale" },
@@ -27,14 +50,14 @@ export default function HomePage() {
                   height={60}
                   priority
                 />
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-light text-text">
+                <p className="text-3xl md:text-4xl lg:text-5xl font-light text-text">
                   Centres Abraham
-                </h1>
+                </p>
               </div>
 
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-light text-brand mb-6">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-light text-brand mb-6">
                 Orientation et accompagnement pour la circoncision médicale en France
-              </h2>
+              </h1>
 
               <p className="text-muted leading-relaxed mb-10 max-w-xl mx-auto lg:mx-0">
                 {/* Mobile */}

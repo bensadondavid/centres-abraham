@@ -1,4 +1,25 @@
 import { Handshake, Shield, UserCheck, Heart } from "lucide-react"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Qui sommes-nous",
+  description:
+    "Centres Abraham est un service d’orientation et d’accompagnement dédié à la circoncision médicale en France, avec une mise en relation vers des médecins partenaires qualifiés.",
+  alternates: {
+    canonical: "/qui-sommes-nous",
+  },
+  openGraph: {
+    title: "Qui sommes-nous | Centres Abraham",
+    description:
+      "Découvrez le rôle de Centres Abraham, service d’orientation et d’accompagnement dédié à la circoncision médicale en France.",
+    url: "https://centres-abraham.fr/qui-sommes-nous",
+  },
+  twitter: {
+    title: "Qui sommes-nous | Centres Abraham",
+    description:
+      "Service d’orientation et d’accompagnement pour la circoncision médicale en France.",
+  },
+}
 
 export default function AboutUs() {
   const engagements = [

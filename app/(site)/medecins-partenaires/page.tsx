@@ -1,5 +1,28 @@
 import Link from "next/link"
 import { Stethoscope, FileCheck, Settings, Users, ClipboardList, Globe, ArrowRight } from "lucide-react"
+import type { Metadata } from "next"
+
+
+export const metadata: Metadata = {
+  title: "Médecins partenaires",
+  description:
+    "Centres Abraham propose aux médecins diplômés d’intégrer un réseau spécialisé dans l’orientation de patients pour la circoncision médicale en France.",
+  alternates: {
+    canonical: "/medecins-partenaires",
+  },
+  openGraph: {
+    title: "Réseau de médecins partenaires | Centres Abraham",
+    description:
+      "Découvrez le réseau de médecins partenaires de Centres Abraham spécialisé dans la circoncision médicale en France.",
+    url: "https://centres-abraham.fr/medecins-partenaires",
+  },
+  twitter: {
+    title: "Réseau de médecins partenaires | Centres Abraham",
+    description:
+      "Réseau d’orientation spécialisé pour la circoncision médicale en France.",
+  },
+}
+
 
 export default function PartnerDoctors() {
   const collaboration = [

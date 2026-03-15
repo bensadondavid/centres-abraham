@@ -1,5 +1,26 @@
 import Link from "next/link"
 import { GraduationCap, FileText, UserCheck, HeadphonesIcon, ArrowRight } from "lucide-react"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Pour les patients",
+  description:
+    "Centres Abraham accompagne les patients souhaitant réaliser une circoncision médicale en France, avec orientation vers des médecins partenaires qualifiés et un accompagnement discret.",
+  alternates: {
+    canonical: "/pour-les-patients",
+  },
+  openGraph: {
+    title: "Accompagnement des patients | Centres Abraham",
+    description:
+      "Découvrez l'accompagnement proposé par Centres Abraham pour les patients souhaitant réaliser une circoncision médicale en France.",
+    url: "https://centres-abraham.fr/pour-les-patients",
+  },
+  twitter: {
+    title: "Accompagnement des patients | Centres Abraham",
+    description:
+      "Service d'accompagnement pour la circoncision médicale en France.",
+  },
+}
 
 export default function ForPatients() {
   const services = [

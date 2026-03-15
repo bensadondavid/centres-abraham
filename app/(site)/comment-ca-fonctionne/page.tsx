@@ -1,4 +1,25 @@
 import { Phone, ClipboardCheck, Users, Stethoscope } from "lucide-react"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Comment ça fonctionne",
+  description:
+    "Découvrez comment Centres Abraham accompagne les patients dans leur démarche de circoncision médicale en France, de la prise de contact à la mise en relation avec un médecin partenaire.",
+  alternates: {
+    canonical: "/comment-ca-fonctionne",
+  },
+  openGraph: {
+    title: "Comment fonctionne l'accompagnement | Centres Abraham",
+    description:
+      "Les différentes étapes de l’accompagnement proposé par Centres Abraham pour la circoncision médicale en France.",
+    url: "https://centres-abraham.fr/comment-ca-fonctionne",
+  },
+  twitter: {
+    title: "Comment fonctionne l'accompagnement | Centres Abraham",
+    description:
+      "Les étapes de l’accompagnement pour la circoncision médicale en France.",
+  },
+}
 
 export default function HowItWorks() {
   const steps = [

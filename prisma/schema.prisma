@@ -99,7 +99,7 @@ model PaymentRequest {
   leadId            String
   lead              Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
   link              String?
-  stripeSessionId   String?
+  stripeSessionId   String?       @unique
   amount            Int
   currency          String        @default("EUR")
   status            PaymentStatus @default(NOUVEAU)
