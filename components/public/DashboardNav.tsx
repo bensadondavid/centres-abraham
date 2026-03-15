@@ -3,10 +3,13 @@
 import Link from "next/link"
 import Image from "next/image"
 import LogoutBtn from "./LogOut"
+import { usePathname } from "next/navigation"
 
 export default function DashboardNav() {
 
   const scrollToTop = ()=>(window.scrollTo({top : 0, behavior : "smooth"}))
+
+  const pathName = usePathname()
 
   return (
 
@@ -22,7 +25,7 @@ export default function DashboardNav() {
                 />
                 <p className="font-bold">Centres Abraham</p>
                 </Link>
-                <LogoutBtn />
+                {pathName.startsWith('/dashboard') ? <LogoutBtn /> : null } 
     </header>
 
   )

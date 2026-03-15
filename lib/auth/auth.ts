@@ -3,19 +3,11 @@ import { prismaAdapter } from "better-auth/adapters/prisma"
 import { prisma } from "@/lib/data/db"
 import { Resend } from "resend"
 
-const resendApiKey = process.env.RESEND_API_KEY
-
-if (!resendApiKey) {
-  throw new Error("RESEND_API_KEY is missing")
-}
-
-const resend = new Resend(resendApiKey)
 
 export const auth = betterAuth({
   baseURL : process.env.BETTER_AUTH_URL,
   trustedOrigins : [
     "https://centres-abraham.fr",
-    "https://www.centres-abraham.fr",
   ],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -24,6 +16,12 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
     sendResetPassword: async ({ user, url }) => {
+
+      const resendApiKey = process.env.RESEND_API_KEY
+      if (!resendApiKey) {
+        throw new Error("RESEND_API_KEY is missing")
+      }
+      const resend = new Resend(resendApiKey)
       await resend.emails.send({
         from: 'noreply@centres-abraham.fr',
         to: user.email,
@@ -63,9 +61,6 @@ export const auth = betterAuth({
                                           </td>
                                         </tr>
                                       </table>
-                                      <p style="margin:24px 0 0;color:#9ca3af;font-size:13px;line-height:1.6;">
-                                        Ce lien expire dans 1 heure. Si vous n'avez pas fait cette demande, ignorez cet email.
-                                      </p>
                                     </td>
                                   </tr>
 
@@ -88,7 +83,7 @@ export const auth = betterAuth({
     },
   },
   session: {
-    expiresIn: 60 * 60 * 24,
+    expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60,
   },
 })

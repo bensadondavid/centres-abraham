@@ -7,8 +7,10 @@ export async function proxy(request: NextRequest) {
   })
 
   if (!session) {
-    const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('callbackURL', request.nextUrl.pathname)
+    const loginUrl = new URL("/login", request.url)
+    const callbackURL = `${request.nextUrl.pathname}${request.nextUrl.search}`
+
+    loginUrl.searchParams.set("callbackURL", callbackURL)
     return NextResponse.redirect(loginUrl)
   }
 
@@ -16,5 +18,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*']
+  matcher: ["/dashboard/:path*"],
 }

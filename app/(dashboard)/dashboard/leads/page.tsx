@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/data/db'
+import { auth } from '@/lib/auth/auth'
+import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import NewLeadBtn from '@/components/public/NewLeadBtn'
 import LeadFilters from '@/components/public/LeadFilters'
@@ -11,16 +14,28 @@ export default async function Leads({
 }: {
   searchParams: Promise<{ page?: string; status?: string; q?: string }>
 }) {
+  await requireAuth()
+
   const { page, status, q } = await searchParams
 
-  const currentPage = parseInt(page ?? '1')
+  const parsedPage = Number(page)
+  const currentPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
   const skip = (currentPage - 1) * PER_PAGE
 
+  const validStatuses = new Set(Object.values(LeadStatus))
+  const safeStatus = status && validStatuses.has(status as LeadStatus)
+    ? (status as LeadStatus)
+    : undefined
+
+  const trimmedQuery = q?.trim()
+
   const where = {
-    ...(status && { status: status as LeadStatus }),
-    ...(q && {
+    ...(safeStatus && { status: safeStatus }),
+    ...(trimmedQuery && {
       OR: [
-        { lastName:  { contains: q, mode: 'insensitive' as const } },
+        { lastName: { startsWith: trimmedQuery, mode: 'insensitive' as const } },
+        { email: { startsWith: trimmedQuery, mode: 'insensitive' as const } },
+        { phone: { startsWith: trimmedQuery, mode: 'insensitive' as const } },
       ],
     }),
   }
@@ -47,7 +62,7 @@ export default async function Leads({
 
       {/* Filters */}
       <div className="px-4 md:px-6 mt-4">
-        <LeadFilters currentStatus={status} currentQ={q} />
+        <LeadFilters currentStatus={safeStatus} currentQ={trimmedQuery} />
       </div>
 
       {/* Table desktop */}
@@ -119,7 +134,7 @@ export default async function Leads({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-center items-center gap-2 pb-8 px-4">
-          <PaginationBtn href={`?page=${currentPage - 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}`} disabled={currentPage <= 1}>
+          <PaginationBtn href={`?page=${currentPage - 1}${safeStatus ? `&status=${safeStatus}` : ''}${trimmedQuery ? `&q=${encodeURIComponent(trimmedQuery)}` : ''}`} disabled={currentPage <= 1}>
             ←
           </PaginationBtn>
 
@@ -127,13 +142,23 @@ export default async function Leads({
             {currentPage} / {totalPages}
           </span>
 
-          <PaginationBtn href={`?page=${currentPage + 1}${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}`} disabled={currentPage >= totalPages}>
+          <PaginationBtn href={`?page=${currentPage + 1}${safeStatus ? `&status=${safeStatus}` : ''}${trimmedQuery ? `&q=${encodeURIComponent(trimmedQuery)}` : ''}`} disabled={currentPage >= totalPages}>
             →
           </PaginationBtn>
         </div>
       )}
     </div>
   )
+}
+
+async function requireAuth() {
+  const session = await auth.api.getSession({ headers: await headers() })
+
+  if (!session) {
+    notFound()
+  }
+
+  return session
 }
 
 function PaginationBtn({ href, disabled, children }: { href: string; disabled: boolean; children: React.ReactNode }) {
@@ -145,7 +170,7 @@ function PaginationBtn({ href, disabled, children }: { href: string; disabled: b
   )
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status }: { status: LeadStatus }) {
   const config: Record<string, { label: string; style: string }> = {
     NOUVEAU:      { label: "Nouveau",     style: "text-blue-600"   },
     A_CONTACTER:  { label: "À contacter", style: "text-yellow-600" },

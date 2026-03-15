@@ -1,4 +1,6 @@
 import { prisma } from '@/lib/data/db'
+import { auth } from '@/lib/auth/auth'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { LeadStatus } from '@/lib/generated/prisma/enums'
 import { createPaymentRequest, sendPaymentEmail, deletePaymentRequest } from '@/actions/payments'
@@ -8,6 +10,7 @@ import DeleteLeadBtn from '@/components/ui/DeleteLeadBtn'
 import SendMailBtn from '@/components/public/SendMailBtn'
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAuth()
   const { id } = await params
   const lead = await prisma.lead.findUnique({
     where: { id },
@@ -132,6 +135,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                         <a
                           href={payment.link}
                           target="_blank"
+                          rel="noopener noreferrer"
                           className="w-full px-3 py-1.5 rounded-lg border text-xs hover:bg-gray-50 transition text-center"
                         >
                           Voir le lien
@@ -165,6 +169,16 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
     </div>
   )
+}
+
+async function requireAuth() {
+  const session = await auth.api.getSession({ headers: await headers() })
+
+  if (!session) {
+    notFound()
+  }
+
+  return session
 }
 
 function Field({ name, label, type = 'text', defaultValue = '', required = false }: {
