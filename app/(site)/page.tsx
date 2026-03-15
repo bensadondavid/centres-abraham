@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Phone, Mail, Shield, Users, MapPin, Heart } from "lucide-react"
-import GoogleReviews from "@/components/public/GoogleReviews"
+import ReviewsPage from "@/components/public/Reviews"
 import type { Metadata } from "next"
 
 
@@ -162,7 +162,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <GoogleReviews />
+      <ReviewsPage />
 
       {/* CTA Section */}
       <section className="py-20 bg-surface">

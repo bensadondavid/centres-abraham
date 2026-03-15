@@ -2,6 +2,12 @@ import type { Metadata } from "next"
 import '@/app/globals.css'
 
 export const metadata: Metadata = {
+
+  metadataBase: new URL("https://centres-abraham.fr"),
+
+  verification: {
+    google: "_AW3CLNG4hnqYHd7Ddhk4aExXSHyOqetB4Erm9bmycA",
+  },
   
   title: {
     default: "Centres Abraham",
@@ -48,7 +54,7 @@ export const metadata: Metadata = {
       "Service d'accompagnement pour la circoncision médicale en France. Orientation vers des médecins spécialisés.",
     images: [
       {
-        url: "/logo-centres-abraham.webp",
+        url: "/centres-abraham-og-img.webp",
         width: 1200,
         height: 630,
         alt: "Centres Abraham",
@@ -56,12 +62,18 @@ export const metadata: Metadata = {
     ],
   },
 
+  twitter: {
+    card: "summary_large_image",
+    title: "Centres Abraham",
+    description:
+      "Service d'accompagnement pour la circoncision médicale en France.",
+    images: ["/centres-abraham-og-img.webp"],
+  },
+
   icons: {
     icon: "/logo-centres-abraham.webp",
     apple: "/logo-centres-abraham.webp",
   },
-
-  metadataBase: new URL("https://centres-abraham.fr"),
 
   alternates: {
     canonical: "/",
