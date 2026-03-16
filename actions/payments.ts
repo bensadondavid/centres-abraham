@@ -1,3 +1,5 @@
+'use server'
+
 import Stripe from "stripe"
 import { Resend } from "resend"
 import { prisma } from "@/lib/data/db"
@@ -100,86 +102,86 @@ export async function sendPaymentEmail(paymentRequestId: string) {
     to: payment.lead.email,
     subject: "Votre lien de paiement — Centres Abraham",
     html: `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Centres Abraham</title>
-</head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+            <html>
+            <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Centres Abraham</title>
+            </head>
+            <body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#111827;">
 
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 0;background:#f4f4f5;">
-<tr>
-<td align="center">
+            <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 0;background:#f4f4f5;">
+            <tr>
+            <td align="center">
 
-<table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
 
-<!-- Header -->
-<tr>
-<td style="background:#1a1a2e;padding:28px;text-align:center;">
-<img src="https://centres-abraham.fr/logo-centres-abraham.webp" alt="Centres Abraham" height="50" style="display:block;margin:0 auto;">
-</td>
-</tr>
+            <!-- Header -->
+            <tr>
+            <td style="background:#1a1a2e;padding:28px;text-align:center;">
+            <img src="https://centres-abraham.fr/logo-centres-abraham.webp" alt="Centres Abraham" height="50" style="display:block;margin:0 auto;">
+            </td>
+            </tr>
 
-<!-- Content -->
-<tr>
-<td style="padding:40px 42px;">
+            <!-- Content -->
+            <tr>
+            <td style="padding:40px 42px;">
 
-<h1 style="margin:0 0 18px;font-size:22px;font-weight:600;color:#111827;">
-Votre lien de paiement
-</h1>
+            <h1 style="margin:0 0 18px;font-size:22px;font-weight:600;color:#111827;">
+            Votre lien de paiement
+            </h1>
 
-<p style="margin:0 0 14px;font-size:15px;color:#4b5563;line-height:1.6;">
-Bonjour ${firstName},
-</p>
+            <p style="margin:0 0 14px;font-size:15px;color:#4b5563;line-height:1.6;">
+            Bonjour ${firstName},
+            </p>
 
-<p style="margin:0 0 20px;font-size:15px;color:#4b5563;line-height:1.6;">
-Afin de finaliser votre demande auprès de <strong>Centres Abraham</strong>, nous vous invitons à procéder au règlement de :
-</p>
+            <p style="margin:0 0 20px;font-size:15px;color:#4b5563;line-height:1.6;">
+            Afin de finaliser votre demande auprès de <strong>Centres Abraham</strong>, nous vous invitons à procéder au règlement de :
+            </p>
 
-<p style="font-size:24px;font-weight:600;margin:0 0 28px;color:#111827;">
-${amount} €
-</p>
+            <p style="font-size:24px;font-weight:600;margin:0 0 28px;color:#111827;">
+            ${amount} €
+            </p>
 
-<table cellpadding="0" cellspacing="0" style="margin:0 0 26px;">
-<tr>
-<td style="background:#0e7490;border-radius:6px;">
-<a href="${payment.link}" style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">
-Effectuer le paiement
-</a>
-</td>
-</tr>
-</table>
+            <table cellpadding="0" cellspacing="0" style="margin:0 0 26px;">
+            <tr>
+            <td style="background:#0e7490;border-radius:6px;">
+            <a href="${payment.link}" style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">
+            Effectuer le paiement
+            </a>
+            </td>
+            </tr>
+            </table>
 
-<p style="margin:0 0 16px;font-size:14px;color:#6b7280;line-height:1.6;">
-Ce lien de paiement est valable pendant <strong>24 heures</strong>. Passé ce délai, un nouveau lien devra être généré.
-</p>
+            <p style="margin:0 0 16px;font-size:14px;color:#6b7280;line-height:1.6;">
+            Ce lien de paiement est valable pendant <strong>24 heures</strong>. Passé ce délai, un nouveau lien devra être généré.
+            </p>
 
-<p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">
-Si vous avez la moindre question, vous pouvez nous contacter à l'adresse suivante :
-<a href="mailto:centresabraham@gmail.com" style="color:#0e7490;text-decoration:none;font-weight:500;">centresabraham@gmail.com</a>
-</p>
+            <p style="margin:0;font-size:14px;color:#6b7280;line-height:1.6;">
+            Si vous avez la moindre question, vous pouvez nous contacter à l'adresse suivante :
+            <a href="mailto:centresabraham@gmail.com" style="color:#0e7490;text-decoration:none;font-weight:500;">centresabraham@gmail.com</a>
+            </p>
 
-</td>
-</tr>
+            </td>
+            </tr>
 
-<!-- Footer -->
-<tr>
-<td style="padding:22px 40px;border-top:1px solid #f1f5f9;text-align:center;background:#fafafa;">
-<p style="margin:0;font-size:12px;color:#9ca3af;">
-© ${new Date().getFullYear()} Centres Abraham — Tous droits réservés
-</p>
-</td>
-</tr>
+            <!-- Footer -->
+            <tr>
+            <td style="padding:22px 40px;border-top:1px solid #f1f5f9;text-align:center;background:#fafafa;">
+            <p style="margin:0;font-size:12px;color:#9ca3af;">
+            © ${new Date().getFullYear()} Centres Abraham — Tous droits réservés
+            </p>
+            </td>
+            </tr>
 
-</table>
+            </table>
 
-</td>
-</tr>
-</table>
+            </td>
+            </tr>
+            </table>
 
-</body>
-</html>`
+            </body>
+            </html>`
   })
 
   // Mise à jour du statut du lead

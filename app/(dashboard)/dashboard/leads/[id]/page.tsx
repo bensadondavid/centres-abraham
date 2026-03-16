@@ -3,11 +3,12 @@ import { auth } from '@/lib/auth/auth'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { LeadStatus } from '@/lib/generated/prisma/enums'
-import { createPaymentRequest, sendPaymentEmail, deletePaymentRequest } from '@/actions/payments'
+import { createPaymentRequest, sendPaymentEmail } from '@/actions/payments'
 import { updateLead } from '@/actions/leads'
 import CopyBtn from '@/components/ui/CopyBtn'
 import DeleteLeadBtn from '@/components/ui/DeleteLeadBtn'
 import SendMailBtn from '@/components/public/SendMailBtn'
+import DeletePaymentBtn from '@/components/ui/DeletePaymentBtn'
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAuth()
@@ -146,17 +147,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                           }}
                           className='w-full'
                            />
-                        <form className='w-full' action={async () => {
-                          'use server'
-                          await deletePaymentRequest(payment.id, id)
-                        }}>
-                          <button
-                            type="submit"
-                            className="px-3 py-1.5 rounded-lg border border-red-200 text-red-500 text-xs hover:bg-red-50 transition w-full"
-                          >
-                            Supprimer
-                          </button>
-                        </form>
+                        <DeletePaymentBtn paymentId={payment.id} leadId={id} />
                       </div>
                     </>
                   )}

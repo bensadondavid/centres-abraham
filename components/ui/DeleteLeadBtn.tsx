@@ -3,14 +3,17 @@
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
 import { deleteLead } from "@/actions/leads"
+import { useRouter } from "next/navigation"
 
 export default function DeleteLeadBtn({ id }: { id: string}) {
+  const router = useRouter()
   const [confirm, setConfirm] = useState(false)
   const [loading, setLoading] = useState(false)
 
   async function handleDelete() {
     setLoading(true)
     await deleteLead(id)
+    router.push('/dashboard/leads')
   }
 
   if (confirm) {
