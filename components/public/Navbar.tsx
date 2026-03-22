@@ -107,7 +107,7 @@ export default function NavBar() {
                 className="hidden md:flex items-center gap-2 px-5 py-2.5 bg-brand text-brand-foreground rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
               >
                 <Phone className="w-4 h-4" />
-                01 83 80 52 49
+                01 80 82 89 83
               </a>
 
               <button
@@ -173,7 +173,7 @@ export default function NavBar() {
                   className="flex items-center justify-center gap-2 px-4 py-3 bg-brand text-brand-foreground rounded-xl text-sm font-medium mt-4"
                 >
                   <Phone className="w-4 h-4" />
-                  01 83 80 52 49
+                  01 80 82 89 83
                 </a>
               </div>
             </motion.div>

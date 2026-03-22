@@ -43,8 +43,11 @@ export default function ForPatients() {
 
           <div className="w-20 h-1 bg-brand rounded-full mb-8" />
 
-          <p className="text-xl text-muted leading-relaxed">
+          <p className="text-xl text-muted leading-loose pt-6">
             Centres Abraham accompagne les patients à chaque étape de leur démarche de circoncision médicale en France.
+            Nous sommes à votre écoute à chaque étape. <br />
+            Nous vous accompagnons avec bienveillance pour que vous puissiez vivre ce moment important en toute sérénité. Ayez pleinement conscience du caractère unique et significatif de cet instant. <br />
+            Nous proposons un accompagnement des patients à la fois médical et rituel, dans le respect de vos convictions.
           </p>
         </div>
       </section>

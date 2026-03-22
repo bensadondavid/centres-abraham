@@ -60,6 +60,10 @@ export default function WhyChooseUs() {
           </h1>
           <div className="w-20 h-1 bg-brand rounded-full" />
         </div>
+        <p className="max-w-4xl m-auto px-6 pt-15 text-xl text-muted leading-loose">
+            Nous prenons en compte les dimensions médicales et religieuses de votre démarche, avec respect et professionalisme. <br />
+            Nous assurons un suivi clair et transparent. Nos equipes sont exclusivement formées à la circionsion médicale et rituelle.
+        </p>
       </section>
 
       {/* Reasons */}

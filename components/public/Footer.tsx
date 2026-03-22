@@ -67,10 +67,10 @@ export default function Footer() {
 
             <div className="space-y-2 text-sm text-muted">
               <a
-                href="tel:0183805249"
+                href="tel:+33180828983"
                 className="block hover:text-brand transition-colors"
               >
-                01 83 80 52 49
+                01 80 82 89 83
               </a>
 
               <a

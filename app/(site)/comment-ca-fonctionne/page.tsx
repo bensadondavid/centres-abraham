@@ -35,20 +35,20 @@ export default function HowItWorks() {
       icon: ClipboardCheck,
       title: "Évaluation de votre situation",
       description:
-        "Nous analysons votre situation afin de vous orienter vers le médecin partenaire le plus adapté, en fonction de votre profil et des disponibilités.",
+        "Nous recueillons toutes les informations nécessaires au bon déroulement de la circoncision afin de vous orienter vers le médecin le plus adapté à votre situation.",
     },
     {
       number: "03",
       icon: Users,
       title: "Mise en relation médicale",
-      description: "Nous facilitons la mise en relation avec le professionnel de santé sélectionné.",
+      description: "Nous transmettons l'ensemble des informations médicales et facilitons la mise en relation avec un professionnel de santé qualifié.",
     },
     {
       number: "04",
       icon: Stethoscope,
       title: "Prise en charge par le médecin",
       description:
-        "L'intervention et le suivi post-opératoire sont assurés exclusivement par le médecin partenaire, selon son protocole médical.",
+        "Nous assurons un suivi attentif tout au long de votre parcours.",
     },
   ]
 
