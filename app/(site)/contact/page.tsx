@@ -63,8 +63,8 @@ export default function ContactPage() {
                   </div>
 
                   <div className="space-y-2 ml-16">
-                    <a href="tel:0183805249" className="block text-lg text-brand hover:opacity-80 transition-opacity font-medium">
-                      01 83 80 52 49
+                    <a href="tel:0180828983" className="block text-lg text-brand hover:opacity-80 transition-opacity font-medium">
+                      01 80 82 89 83
                     </a>
                     <a href="tel:0757991236" className="block text-lg text-brand hover:opacity-80 transition-opacity font-medium">
                       07 57 99 12 36

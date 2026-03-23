@@ -177,7 +177,7 @@ export default function HomePage() {
               <div className="w-12 h-12 rounded-full bg-brand-soft flex items-center justify-center border border-border">
                 <Phone className="w-5 h-5 text-brand" />
               </div>
-              <span className="text-lg">01 83 80 52 49</span>
+              <span className="text-lg">01 80 82 89 83</span>
             </a>
 
             <a
